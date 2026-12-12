@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --sk-bg: #0e0f12;
+  --sk-surface: #15171c;
+  --sk-surface-elevated: #1c1f26;
+  --sk-text: #f3f1ec;
+  --sk-muted: #9fa3ad;
+  --sk-border: rgba(243, 241, 236, 0.11);
+  --sk-accent: #e09f5a;
+  --sk-accent-soft: rgba(224, 159, 90, 0.14);
+  --sk-selection: rgba(224, 159, 90, 0.28);
+}
+
+:root[data-theme="paper"] {
+  --sk-bg: #f6f3ec;
+  --sk-surface: #fffdf9;
+  --sk-surface-elevated: #efeae0;
+  --sk-text: #1c1b18;
+  --sk-muted: #666259;
+  --sk-border: rgba(28, 27, 24, 0.12);
+  --sk-accent: #8c4a27;
+  --sk-accent-soft: rgba(140, 74, 39, 0.12);
+  --sk-selection: rgba(140, 74, 39, 0.2);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--sk-bg);
+  color: var(--sk-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  background-color: var(--sk-bg);
+  min-height: 100vh;
+  color: var(--sk-text);
+  margin: 0;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::selection {
+  background-color: var(--sk-selection);
+  color: var(--sk-text);
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+}
