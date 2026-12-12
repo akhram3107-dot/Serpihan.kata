@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useMemo, useState } from "react";
+import { StrictMode, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import {
@@ -14,16 +14,18 @@ import ReaderModal from "./components/ReaderModal";
 import EditorModal from "./components/EditorModal";
 import AdminDrawer from "./components/AdminDrawer";
 
-const STORAGE_POSTS_KEY = "sk_posts_v1";
-const STORAGE_META_KEY = "sk_meta_v1";
+const STORAGE_POSTS_KEY = "sk_posts_v2";
+const STORAGE_META_KEY = "sk_meta_v2";
 
 function App() {
+  const searchInputRef = useRef(null);
+
   const [posts, setPosts] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_POSTS_KEY);
       if (!saved) return INITIAL_POSTS;
       const parsed = JSON.parse(saved);
-      return Array.isArray(parsed) ? parsed : INITIAL_POSTS;
+      return Array.isArray(parsed) && parsed.length ? parsed : INITIAL_POSTS;
     } catch {
       return INITIAL_POSTS;
     }
@@ -41,46 +43,72 @@ function App() {
 
   const [activeRubric, setActiveRubric] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
-  const [onlySaved, setOnlySaved] = useState(false);
+  const [sortOrder, setSortOrder] = useState("newest");
   const [activePostId, setActivePostId] = useState(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_POSTS_KEY, JSON.stringify(posts));
+    try {
+      localStorage.setItem(STORAGE_POSTS_KEY, JSON.stringify(posts));
+    } catch {
+      // Abaikan jika kapasitas penyimpanan lokal penuh
+    }
   }, [posts]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_META_KEY, JSON.stringify(siteMeta));
-    document.documentElement.dataset.theme = siteMeta.theme || "dark";
-    document.title = `${siteMeta.title} — Arsip Tulisan & Catatan`;
+    try {
+      localStorage.setItem(STORAGE_META_KEY, JSON.stringify(siteMeta));
+    } catch {
+      // Abaikan jika kapasitas penyimpanan lokal penuh
+    }
+    document.documentElement.dataset.theme = siteMeta.theme || "paper";
+    document.title = `${siteMeta.title} — ${siteMeta.heroTitle}`;
   }, [siteMeta]);
+
+  const publishedPosts = useMemo(
+    () => posts.filter((p) => (p.status || "Terbit") === "Terbit"),
+    [posts]
+  );
+
+  const featuredPost = useMemo(
+    () => publishedPosts.find((p) => p.featured) || publishedPosts[0] || null,
+    [publishedPosts]
+  );
+
+  const countsByRubric = useMemo(() => {
+    const counts = { Semua: publishedPosts.length };
+    for (const r of RUBRICS) {
+      if (r === "Semua") continue;
+      counts[r] = publishedPosts.filter((p) => p.rubric === r).length;
+    }
+    return counts;
+  }, [publishedPosts]);
+
+  const filteredPosts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = publishedPosts.filter((post) => {
+      const matchRubric =
+        activeRubric === "Semua" || post.rubric === activeRubric;
+      const matchQuery =
+        !q ||
+        post.title.toLowerCase().includes(q) ||
+        (post.subtitle || "").toLowerCase().includes(q) ||
+        post.excerpt.toLowerCase().includes(q) ||
+        post.content.toLowerCase().includes(q);
+      return matchRubric && matchQuery;
+    });
+
+    if (sortOrder === "popular") {
+      return [...list].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+    }
+    return list;
+  }, [publishedPosts, activeRubric, searchQuery, sortOrder]);
 
   const activePost = useMemo(
     () => posts.find((p) => p.id === activePostId) || null,
     [posts, activePostId]
   );
-
-  const savedCount = useMemo(
-    () => posts.filter((p) => p.bookmarked).length,
-    [posts]
-  );
-
-  const filteredPosts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return posts.filter((post) => {
-      const matchRubric =
-        activeRubric === "Semua" || post.rubric === activeRubric;
-      const matchSaved = !onlySaved || post.bookmarked;
-      const matchSearch =
-        !q ||
-        post.title.toLowerCase().includes(q) ||
-        post.excerpt.toLowerCase().includes(q) ||
-        post.content.toLowerCase().includes(q) ||
-        post.author.toLowerCase().includes(q);
-      return matchRubric && matchSaved && matchSearch;
-    });
-  }, [posts, activeRubric, onlySaved, searchQuery]);
 
   const handleToggleLike = (id) => {
     setPosts((prev) =>
@@ -96,16 +124,29 @@ function App() {
     );
   };
 
-  const handleToggleSave = (id) => {
+  const handleCreatePost = (newPost) => {
+    setPosts((prev) => {
+      const updated = newPost.featured
+        ? prev.map((p) => ({ ...p, featured: false }))
+        : prev;
+      return [newPost, ...updated];
+    });
+  };
+
+  const handleSetFeatured = (id) => {
     setPosts((prev) =>
-      prev.map((post) =>
-        post.id === id ? { ...post, bookmarked: !post.bookmarked } : post
-      )
+      prev.map((p) => ({ ...p, featured: p.id === id }))
     );
   };
 
-  const handleCreatePost = (newPost) => {
-    setPosts((prev) => [newPost, ...prev]);
+  const handleToggleStatus = (id) => {
+    setPosts((prev) =>
+      prev.map((p) =>
+        p.id === id
+          ? { ...p, status: p.status === "Draf" ? "Terbit" : "Draf" }
+          : p
+      )
+    );
   };
 
   const handleDeletePost = (id) => {
@@ -128,20 +169,28 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <Navbar
         siteTitle={siteMeta.title}
         theme={siteMeta.theme}
         onToggleTheme={handleToggleTheme}
         onOpenEditor={() => setEditorOpen(true)}
         onOpenAdmin={() => setAdminOpen(true)}
-        savedCount={savedCount}
+        onFocusSearch={() => {
+          document
+            .getElementById("koleksi")
+            ?.scrollIntoView({ behavior: "smooth" });
+          setTimeout(() => searchInputRef.current?.focus(), 200);
+        }}
       />
 
       <HeroSection
-        title={siteMeta.title}
+        eyebrow={siteMeta.eyebrow}
+        heroTitle={siteMeta.heroTitle}
         subtitle={siteMeta.subtitle}
-        totalPosts={posts.length}
+        featuredPost={featuredPost}
+        totalPublished={publishedPosts.length}
+        onReadFeatured={(post) => setActivePostId(post.id)}
       />
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-10 md:px-10">
@@ -151,21 +200,22 @@ function App() {
           onSelectRubric={setActiveRubric}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onlySaved={onlySaved}
-          onToggleOnlySaved={() => setOnlySaved((v) => !v)}
-          resultCount={filteredPosts.length}
+          sortOrder={sortOrder}
+          onSortChange={setSortOrder}
+          countsByRubric={countsByRubric}
+          searchInputRef={searchInputRef}
         />
 
         {filteredPosts.length === 0 ? (
           <div
-            className="rounded-2xl border p-12 text-center text-sm"
+            className="border p-12 text-center text-xs"
             style={{
               borderColor: "var(--sk-border)",
               backgroundColor: "var(--sk-surface)",
               color: "var(--sk-muted)",
             }}
           >
-            Tidak ada tulisan yang sesuai dengan filter atau kata kunci saat ini.
+            Tidak ada karya terbit yang cocok dengan filter atau kata kunci.
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
@@ -175,7 +225,6 @@ function App() {
                 post={post}
                 onRead={(item) => setActivePostId(item.id)}
                 onToggleLike={handleToggleLike}
-                onToggleSave={handleToggleSave}
               />
             ))}
           </div>
@@ -183,17 +232,17 @@ function App() {
       </main>
 
       <footer
-        className="border-t py-8 text-xs"
+        className="border-t py-6 text-xs"
         style={{
           borderColor: "var(--sk-border)",
           color: "var(--sk-muted)",
         }}
       >
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-4 sm:flex-row md:px-10">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-2 px-4 sm:flex-row md:px-10">
           <span>
             {siteMeta.title} · {siteMeta.author}
           </span>
-          <span>Disimpan lokal di peramban (`localStorage`)</span>
+          <span>Data tersimpan lokal di peramban</span>
         </div>
       </footer>
 
@@ -201,7 +250,6 @@ function App() {
         post={activePost}
         onClose={() => setActivePostId(null)}
         onToggleLike={handleToggleLike}
-        onToggleSave={handleToggleSave}
       />
 
       <EditorModal
@@ -218,6 +266,8 @@ function App() {
         posts={posts}
         onClose={() => setAdminOpen(false)}
         onSaveMeta={(nextMeta) => setSiteMeta(nextMeta)}
+        onSetFeatured={handleSetFeatured}
+        onToggleStatus={handleToggleStatus}
         onDeletePost={handleDeletePost}
         onResetAll={handleResetAll}
       />
