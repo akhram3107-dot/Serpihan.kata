@@ -4,81 +4,83 @@ export default function Navbar({
   onToggleTheme,
   onOpenEditor,
   onOpenAdmin,
-  savedCount,
+  onFocusSearch,
 }) {
   return (
     <header
       className="sticky top-0 z-30 border-b backdrop-blur-md"
       style={{
         borderColor: "var(--sk-border)",
-        backgroundColor: "color-mix(in oklab, var(--sk-bg) 82%, transparent)",
+        backgroundColor: "color-mix(in oklab, var(--sk-bg) 88%, transparent)",
       }}
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 md:px-10">
-        <a
-          href="#top"
-          className="flex items-center gap-2.5 text-lg font-semibold tracking-tight transition-opacity hover:opacity-85"
-        >
-          <span
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold"
-            style={{
-              backgroundColor: "var(--sk-accent-soft)",
-              color: "var(--sk-accent)",
-            }}
+        <div className="flex items-center gap-6">
+          <a
+            href="#beranda"
+            className="border px-3 py-1 text-base font-semibold tracking-tight transition-opacity hover:opacity-85"
+            style={{ borderColor: "var(--sk-border)" }}
           >
-            SK
-          </span>
-          <span className="font-editorial text-2xl font-normal tracking-normal">
             {siteTitle}
-          </span>
-        </a>
+          </a>
 
-        <nav className="flex items-center gap-2 sm:gap-3">
-          <span
-            className="hidden text-xs tabular-nums sm:inline"
-            style={{ color: "var(--sk-muted)" }}
-          >
-            Tersimpan: {savedCount}
-          </span>
+          <nav className="hidden items-center gap-5 text-xs md:flex" style={{ color: "var(--sk-muted)" }}>
+            <a href="#beranda" className="transition-opacity hover:opacity-100">
+              Beranda
+            </a>
+            <a href="#koleksi" className="transition-opacity hover:opacity-100">
+              Karya
+            </a>
+            <a href="#koleksi" className="transition-opacity hover:opacity-100">
+              Kategori
+            </a>
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="cursor-pointer transition-opacity hover:opacity-100"
+            >
+              Dasbor
+            </button>
+          </nav>
+        </div>
 
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={onToggleTheme}
-            className="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:opacity-85"
+            onClick={onFocusSearch}
+            className="hidden cursor-pointer border px-3 py-1.5 text-xs font-medium sm:inline-block"
             style={{
               borderColor: "var(--sk-border)",
               backgroundColor: "var(--sk-surface)",
             }}
-            aria-label="Ganti tema tampilan"
           >
-            {theme === "dark" ? "Mode Kertas" : "Mode Gelap"}
+            Cari Karya
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="cursor-pointer border px-3 py-1.5 text-xs font-medium"
+            style={{
+              borderColor: "var(--sk-border)",
+              backgroundColor: "var(--sk-surface)",
+            }}
+          >
+            {theme === "dark" ? "Kertas" : "Gelap"}
           </button>
 
           <button
             type="button"
             onClick={onOpenEditor}
-            className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
+            className="cursor-pointer px-3.5 py-1.5 text-xs font-semibold"
             style={{
               backgroundColor: "var(--sk-accent)",
-              color: "#111",
+              color: "#fff",
             }}
           >
-            + Tulis
+            + Tulis Karya
           </button>
-
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:opacity-85"
-            style={{
-              borderColor: "var(--sk-border)",
-              backgroundColor: "var(--sk-surface-elevated)",
-              color: "var(--sk-muted)",
-            }}
-          >
-            Kelola
-          </button>
-        </nav>
+        </div>
       </div>
     </header>
   );
