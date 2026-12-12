@@ -1,0 +1,118 @@
+export const RUBRICS = [
+  "Semua",
+  "Puisi",
+  "Cerpen",
+  "Resensi",
+  "Feature",
+  "Kata-Kata",
+  "Keseharian",
+  "Berita",
+];
+
+export const DEFAULT_SITE_META = {
+  title: "Serpihan Kata",
+  subtitle: "Kumpulan puisi, cerpen, resensi, feature, dan catatan harian.",
+  author: "Redaksi Serpihan Kata",
+  theme: "dark",
+};
+
+export const INITIAL_POSTS = [
+  {
+    id: "sk-1",
+    rubric: "Puisi",
+    title: "Hujan di Ujung Sore",
+    excerpt: "Langit menurunkan jeda di atas genting-genting tua, dan nama yang lama diam ikut basah.",
+    content:
+      "Langit menurunkan jeda di atas genting-genting tua,\ndan nama yang lama diam ikut basah.\n\nTak ada yang benar-benar tergesa pulang;\nhanya langkah-langkah yang belajar mengenal\nbagaimana rindu mengeja dirinya sendiri\ndi sela rintik yang jatuh tanpa permisi.",
+    author: "A. S.",
+    date: "12 Des 2026",
+    readTime: "2 mnt baca",
+    likes: 18,
+    liked: false,
+    bookmarked: false,
+  },
+  {
+    id: "sk-2",
+    rubric: "Cerpen",
+    title: "Kursi di Sudut Kedai Kopi",
+    excerpt: "Dua cangkir dingin dan satu lembar catatan yang tak pernah sempat dikirim.",
+    content:
+      "Lampu kuning di sudut kedai itu selalu menyala lima menit lebih awal dari jam dinding.\n\nRaka melipat kertas bergaris di sakunya, lalu menatap gelas yang embunnya mulai turun. Beberapa percakapan memang tidak membutuhkan jawaban—cukup ruang agar kalimatnya sempat bernapas sebelum dilipat kembali.",
+    author: "A. S.",
+    date: "10 Des 2026",
+    readTime: "4 mnt baca",
+    likes: 24,
+    liked: true,
+    bookmarked: true,
+  },
+  {
+    id: "sk-3",
+    rubric: "Resensi",
+    title: "Membaca Ulang Narasi Sunyi dalam Sastra Modern",
+    excerpt: "Catatan singkat tentang bagaimana ruang kosong dan ketegangan batin menggerakkan cerita.",
+    content:
+      "Karya sastra yang kuat sering kali tidak berteriak lewat konflik besar, melainkan menekan lewat keheningan antar-dialog.\n\nLewat pilihan diksi yang hemat namun presisi, pembaca diajak menyusun makna dari potongan-potongan kecil yang sengaja dibiarkan terbuka.",
+    author: "A. S.",
+    date: "07 Des 2026",
+    readTime: "5 mnt baca",
+    likes: 15,
+    liked: false,
+    bookmarked: false,
+  },
+  {
+    id: "sk-4",
+    rubric: "Feature",
+    title: "Denyut Ruang Baca Kecil di Tengah Kota",
+    excerpt: "Bagaimana sudut-sudut baca sederhana menjaga kebiasaan berdiskusi dan menulis.",
+    content:
+      "Di tengah arus informasi serba cepat, ruang baca kecil berfungsi sebagai penyeimbang ritme.\n\nDi sana, orang datang bukan sekadar mencari jawaban instan, melainkan meluangkan waktu untuk merangkai gagasan secara utuh.",
+    author: "A. S.",
+    date: "04 Des 2026",
+    readTime: "4 mnt baca",
+    likes: 11,
+    liked: false,
+    bookmarked: false,
+  },
+  {
+    id: "sk-5",
+    rubric: "Kata-Kata",
+    title: "Pecahan Kalimat",
+    excerpt: "Kumpulan baris pendek untuk disimpan sebelum lupa.",
+    content:
+      "1. Tidak semua yang pelan berarti tertinggal; kadang ia sedang merapikan pijakan.\n2. Tuliskan sebelum ragu sempat menawar.\n3. Di setiap akhir kalimat, selalu ada kemungkinan memulai lagi.",
+    author: "A. S.",
+    date: "02 Des 2026",
+    readTime: "1 mnt baca",
+    likes: 29,
+    liked: false,
+    bookmarked: true,
+  },
+  {
+    id: "sk-6",
+    rubric: "Keseharian",
+    title: "Catatan Meja Kerja Menjelang Malam",
+    excerpt: "Draf yang belum selesai, secangkir teh, dan rencana besok pagi.",
+    content:
+      "Hari ini berjalan sesuai rencana di beberapa bagian, dan melenceng wajar di bagian lain.\n\nMenutup layar dengan satu catatan kecil jauh lebih melegakan daripada memaksa semuanya tuntas dalam satu tarikan napas.",
+    author: "A. S.",
+    date: "01 Des 2026",
+    readTime: "2 mnt baca",
+    likes: 13,
+    liked: false,
+    bookmarked: false,
+  },
+  {
+    id: "sk-7",
+    rubric: "Berita",
+    title: "Pembaruan Arsip & Rubrik Serpihan Kata",
+    excerpt: "Penambahan fitur filter rubrik, mode baca fokus, dan pengelolaan konten lokal.",
+    content:
+      "Arsip Serpihan Kata kini mendukung penyaringan berdasarkan rubrik, pencarian judul maupun isi, penyimpanan karya baru secara lokal, serta mode baca fokus.",
+    author: "Redaksi",
+    date: "12 Des 2026",
+    readTime: "2 mnt baca",
+    likes: 9,
+    liked: false,
+    bookmarked: false,
+  },
+];
