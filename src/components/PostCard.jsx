@@ -1,63 +1,90 @@
-export default function PostCard({ post, onRead, onToggleLike, onToggleSave }) {
+export default function PostCard({ post, onRead, onToggleLike }) {
   return (
     <article
-      className="group flex flex-col justify-between rounded-2xl border p-6 transition-all duration-150"
+      className="group flex flex-col justify-between border transition-colors"
       style={{
         borderColor: "var(--sk-border)",
         backgroundColor: "var(--sk-surface)",
       }}
     >
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span
-            className="rounded-full px-2.5 py-1 font-medium"
-            style={{
-              backgroundColor: "var(--sk-accent-soft)",
-              color: "var(--sk-accent)",
-            }}
-          >
-            {post.rubric}
-          </span>
-          <span className="tabular-nums" style={{ color: "var(--sk-muted)" }}>
-            {post.readTime}
-          </span>
+      <div>
+        <div
+          onClick={() => onRead(post)}
+          className="aspect-[4/3] w-full cursor-pointer overflow-hidden border-b"
+          style={{
+            borderColor: "var(--sk-border)",
+            backgroundColor: "var(--sk-surface-elevated)",
+          }}
+        >
+          {post.coverImage ? (
+            <img
+              src={post.coverImage}
+              alt={post.title}
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+            />
+          ) : (
+            <div
+              className="flex h-full w-full items-center justify-center text-xs"
+              style={{ color: "var(--sk-muted)" }}
+            >
+              Tanpa Sampul
+            </div>
+          )}
         </div>
 
-        <h2
-          onClick={() => onRead(post)}
-          className="font-editorial cursor-pointer text-2xl leading-snug font-normal transition-opacity group-hover:opacity-85"
-        >
-          {post.title}
-        </h2>
+        <div className="space-y-2.5 p-5">
+          <div
+            className="flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--sk-muted)" }}
+          >
+            <span style={{ color: "var(--sk-accent)" }}>{post.rubric}</span>
+            <span>{post.readTime}</span>
+          </div>
 
-        <p
-          onClick={() => onRead(post)}
-          className="line-clamp-3 cursor-pointer text-sm leading-relaxed"
-          style={{ color: "var(--sk-muted)" }}
-        >
-          {post.excerpt}
-        </p>
+          <h3
+            onClick={() => onRead(post)}
+            className="font-editorial cursor-pointer text-2xl leading-snug font-normal group-hover:underline"
+          >
+            {post.title}
+          </h3>
+
+          {post.subtitle && (
+            <p
+              className="text-xs italic"
+              style={{ color: "var(--sk-muted)" }}
+            >
+              {post.subtitle}
+            </p>
+          )}
+
+          <p
+            onClick={() => onRead(post)}
+            className="line-clamp-3 cursor-pointer text-xs leading-relaxed sm:text-sm"
+            style={{ color: "var(--sk-muted)" }}
+          >
+            {post.excerpt}
+          </p>
+        </div>
       </div>
 
       <div
-        className="mt-6 flex items-center justify-between gap-3 border-t pt-4 text-xs"
-        style={{ borderColor: "var(--sk-border)" }}
+        className="flex items-center justify-between border-t px-5 py-3 text-xs"
+        style={{
+          borderColor: "var(--sk-border)",
+          color: "var(--sk-muted)",
+        }}
       >
-        <div>
-          <div className="font-medium">{post.author}</div>
-          <div style={{ color: "var(--sk-muted)" }}>{post.date}</div>
-        </div>
+        <span>
+          {post.author} · {post.date}
+        </span>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => onToggleLike(post.id)}
-            className="cursor-pointer rounded-full border px-2.5 py-1 tabular-nums transition-colors"
+            className="cursor-pointer border px-2 py-0.5 tabular-nums"
             style={{
               borderColor: post.liked ? "var(--sk-accent)" : "var(--sk-border)",
-              backgroundColor: post.liked
-                ? "var(--sk-accent-soft)"
-                : "transparent",
               color: post.liked ? "var(--sk-accent)" : "var(--sk-muted)",
             }}
           >
@@ -66,31 +93,11 @@ export default function PostCard({ post, onRead, onToggleLike, onToggleSave }) {
 
           <button
             type="button"
-            onClick={() => onToggleSave(post.id)}
-            className="cursor-pointer rounded-full border px-2.5 py-1 transition-colors"
-            style={{
-              borderColor: post.bookmarked
-                ? "var(--sk-accent)"
-                : "var(--sk-border)",
-              backgroundColor: post.bookmarked
-                ? "var(--sk-accent-soft)"
-                : "transparent",
-              color: post.bookmarked ? "var(--sk-accent)" : "var(--sk-muted)",
-            }}
-          >
-            {post.bookmarked ? "Tersimpan" : "Simpan"}
-          </button>
-
-          <button
-            type="button"
             onClick={() => onRead(post)}
-            className="cursor-pointer rounded-full border px-3 py-1 font-medium transition-colors hover:opacity-85"
-            style={{
-              borderColor: "var(--sk-border)",
-              backgroundColor: "var(--sk-surface-elevated)",
-            }}
+            className="cursor-pointer font-medium"
+            style={{ color: "var(--sk-text)" }}
           >
-            Baca
+            Baca →
           </button>
         </div>
       </div>
